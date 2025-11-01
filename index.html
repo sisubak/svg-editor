@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>svg studio by real_ueh</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0a0000 0%, #1a0505 50%, #0a0000 100%);
+    color: #ff0000;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+    height: 100vh;
+}
+
+#app-container {
+    display: grid;
+    grid-template-columns: 280px 1fr 320px;
+    grid-template-rows: 70px 1fr 180px;
+    height: 100vh;
+    gap: 0;
+}
+
+#header {
+    grid-column: 1 / -1;
+    background: linear-gradient(180deg, #1a0000 0%, #0f0000 100%);
+    padding: 15px 25px;
+    border-bottom: 3px solid #660000;
+    box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+}
+
+#logo {
+    font-size: 26px;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ff0000, #990000, #ff3333);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: lowercase;
+    letter-spacing: 2px;
+}
+
+#header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.header-btn {
+    background: linear-gradient(135deg, #2a0000 0%, #1a0000 100%);
+    color: #ff3333;
+    border: 1px solid #660000;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 13px;
+    border-radius: 6px;
+    text-transform: lowercase;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-btn:hover {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    color: #ff6666;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 0, 0, 0.4);
+}
+
+.header-btn .shortcut {
+    background: #0a0000;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    color: #ff6666;
+}
+
+#help-btn {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+#help-btn:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+}
+
+#left-panel {
+    background: linear-gradient(180deg, #150000 0%, #0a0000 100%);
+    border-right: 2px solid #330000;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+#left-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+#left-panel::-webkit-scrollbar-track {
+    background: #0a0000;
+}
+
+#left-panel::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #660000, #330000);
+    border-radius: 3px;
+}
+
+#left-panel::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #990000, #660000);
+}
+
+.panel-section {
+    padding: 15px;
+    border-bottom: 1px solid #330000;
+}
+
+.section-title {
+    color: #ff6666;
+    font-size: 14px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.tool-btn {
+    background: linear-gradient(135deg, #2a0000 0%, #1a0000 100%);
+    color: #ff3333;
+    border: 1px solid #660000;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.tool-btn .tool-icon {
+    font-size: 24px;
+}
+
+.tool-btn .tool-name {
+    font-size: 10px;
+    text-transform: lowercase;
+}
+
+.tool-btn .tool-key {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: #0a0000;
+    color: #ff6666;
+    font-size: 8px;
+    padding: 2px 4px;
+    border-radius: 2px;
+}
+
+.tool-btn:hover {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    color: #ff6666;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+}
+
+.tool-btn.active {
+    background: linear-gradient(135deg, #990000 0%, #660000 100%);
+    color: #ffcccc;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+    border: 2px solid #ff0000;
+}
+
+#workspace {
+    background: radial-gradient(circle at center, #0f0000 0%, #050000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+#canvas-wrapper {
+    position: relative;
+    box-shadow: 0 0 50px rgba(255, 0, 0, 0.3);
+    border-radius: 4px;
+    transition: transform 0.3s ease;
+}
+
+#svg-canvas {
+    background: #000000;
+    border: 2px solid #660000;
+    cursor: crosshair;
+    border-radius: 4px;
+}
+
+#properties {
+    background: linear-gradient(180deg, #1a0000 0%, #0a0000 100%);
+    padding: 20px;
+    overflow-y: auto;
+    border-left: 2px solid #330000;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+#properties::-webkit-scrollbar {
+    width: 8px;
+}
+
+#properties::-webkit-scrollbar-track {
+    background: #0a0000;
+}
+
+#properties::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #660000, #330000);
+    border-radius: 4px;
+}
+
+#properties::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #990000, #660000);
+}
+
+.prop-section {
+    background: linear-gradient(135deg, #150000 0%, #0a0000 100%);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #330000;
+    transition: all 0.3s ease;
+}
+
+.prop-section:hover {
+    border-color: #660000;
+}
+
+.prop-title {
+    color: #ff6666;
+    font-size: 12px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #330000;
+    padding-bottom: 8px;
+}
+
+.prop-group {
+    margin-bottom: 12px;
+}
+
+.prop-label {
+    color: #ff4444;
+    font-size: 11px;
+    margin-bottom: 5px;
+    text-transform: lowercase;
+    display: block;
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 45px;
+    background: #000000;
+    border: 1px solid #660000;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="color"]:hover {
+    border-color: #990000;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+}
+
+input[type="number"],
+input[type="text"],
+select {
+    width: 100%;
+    background: linear-gradient(135deg, #1a0000 0%, #0f0000 100%);
+    color: #ff3333;
+    border: 1px solid #660000;
+    padding: 10px;
+    margin-top: 3px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+    outline: none;
+    border-color: #990000;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #330000, #660000);
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+    margin: 8px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #ff0000, #990000);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    transition: all 0.3s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+}
+
+.btn {
+    background: linear-gradient(135deg, #330000 0%, #1a0000 100%);
+    color: #ff6666;
+    border: 1px solid #660000;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 11px;
+    margin: 3px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+    width: 100%;
+}
+
+.btn:hover {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+}
+
+.btn-group {
+    display: flex;
+    gap: 5px;
+}
+
+#layers {
+    max-height: 200px;
+    overflow-y: auto;
+    background: #000000;
+    border: 1px solid #330000;
+    padding: 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+#layers::-webkit-scrollbar {
+    width: 6px;
+}
+
+#layers::-webkit-scrollbar-track {
+    background: #000000;
+}
+
+#layers::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #660000, #330000);
+    border-radius: 3px;
+}
+
+#layers::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #990000, #660000);
+}
+
+.layer-item {
+    padding: 12px;
+    margin: 4px 0;
+    background: linear-gradient(135deg, #1a0000 0%, #0f0000 100%);
+    color: #ff6666;
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid #330000;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.layer-item:hover {
+    background: linear-gradient(135deg, #330000 0%, #1a0000 100%);
+    transform: translateX(5px);
+}
+
+.layer-item.selected {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    color: #ffcccc;
+    border-color: #990000;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+}
+
+#code-panel {
+    grid-column: 1 / -1;
+    background: linear-gradient(180deg, #0f0000 0%, #000000 100%);
+    border-top: 2px solid #330000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+}
+
+#code-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #1a0000;
+    border-bottom: 1px solid #330000;
+    align-items: center;
+}
+
+#code-title {
+    color: #ff6666;
+    font-size: 13px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+#svg-code {
+    flex: 1;
+    background: #000000;
+    color: #ff3333;
+    border: none;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    resize: none;
+    outline: none;
+}
+
+#svg-code::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#svg-code::-webkit-scrollbar-track {
+    background: #000000;
+}
+
+#svg-code::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #660000, #330000);
+    border-radius: 4px;
+}
+
+#svg-code::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #990000, #660000);
+}
+
+#zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    background: rgba(26, 0, 0, 0.95);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #660000;
+    backdrop-filter: blur(10px);
+}
+
+.zoom-btn {
+    background: linear-gradient(135deg, #2a0000 0%, #1a0000 100%);
+    color: #ff3333;
+    border: 1px solid #660000;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.zoom-btn:hover {
+    background: linear-gradient(135deg, #660000 0%, #330000 100%);
+    transform: scale(1.1);
+}
+
+#zoom-level {
+    color: #ff6666;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#help-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 600px;
+    max-height: 80vh;
+    background: linear-gradient(135deg, #1a0000 0%, #0a0000 100%);
+    border: 2px solid #660000;
+    border-radius: 12px;
+    padding: 30px;
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    overflow-y: auto;
+}
+
+#help-panel.active {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+#help-panel::-webkit-scrollbar {
+    width: 8px;
+}
+
+#help-panel::-webkit-scrollbar-track {
+    background: #0a0000;
+}
+
+#help-panel::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #660000, #330000);
+    border-radius: 4px;
+}
+
+#help-panel::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #990000, #660000);
+}
+
+#help-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+#help-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.help-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #660000;
+}
+
+.help-title {
+    font-size: 22px;
+    color: #ff6666;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.close-help {
+    background: #660000;
+    color: #ffcccc;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.3s ease;
+}
+
+.close-help:hover {
+    background: #990000;
+    transform: rotate(90deg);
+}
+
+.help-section {
+    margin-bottom: 25px;
+}
+
+.help-section-title {
+    color: #ff6666;
+    font-size: 16px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.shortcut-list {
+    display: grid;
+    gap: 8px;
+}
+
+.shortcut-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background: #0a0000;
+    border-radius: 6px;
+    border: 1px solid #330000;
+    align-items: center;
+}
+
+.shortcut-desc {
+    color: #ff8888;
+    font-size: 12px;
+}
+
+.shortcut-keys {
+    display: flex;
+    gap: 5px;
+}
+
+.key {
+    background: linear-gradient(135deg, #330000, #1a0000);
+    color: #ff6666;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    border: 1px solid #660000;
+    font-weight: bold;
+}
+
+#notification-container {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.notification {
+    background: linear-gradient(135deg, #330000 0%, #1a0000 100%);
+    color: #ff6666;
+    padding: 15px 25px;
+    border-radius: 8px;
+    border: 1px solid #660000;
+    box-shadow: 0 4px 20px rgba(255, 0, 0, 0.4);
+    font-size: 13px;
+    animation: slideIn 0.4s ease, slideOut 0.4s ease 2.6s forwards;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+.value-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.value-display input[type="number"] {
+    width: 70px;
+    text-align: center;
+}
+
+.shapes-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.shape-item {
+    background: #0a0000;
+    border: 1px solid #330000;
+    padding: 15px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    aspect-ratio: 1;
+    justify-content: center;
+}
+
+.shape-item:hover {
+    background: #1a0000;
+    border-color: #660000;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+}
+
+.shape-item svg {
+    width: 40px;
+    height: 40px;
+}
+
+.shape-name {
+    font-size: 9px;
+    color: #ff6666;
+    text-transform: lowercase;
+}
+
+.import-area {
+    background: linear-gradient(135deg, #150000 0%, #0a0000 100%);
+    border: 2px dashed #660000;
+    padding: 30px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.import-area:hover {
+    border-color: #990000;
+    background: linear-gradient(135deg, #1a0000 0%, #0f0000 100%);
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+}
+
+.import-area.dragover {
+    border-color: #ff0000;
+    background: linear-gradient(135deg, #330000 0%, #1a0000 100%);
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.4);
+}
+
+.import-text {
+    color: #ff6666;
+    font-size: 12px;
+    text-transform: lowercase;
+}
+
+#file-input {
+    display: none;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    font-size: 11px;
+    color: #ff6666;
+    cursor: pointer;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.quick-actions .btn {
+    margin: 0;
+}
+
+.color-preset {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.preset-color {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid #330000;
+    transition: all 0.3s ease;
+}
+
+.preset-color:hover {
+    transform: scale(1.2);
+    border-color: #ff0000;
+}
+</style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="header">
+        <div id="logo">svg studio</div>
+        <div id="header-actions">
+            <button class="header-btn" onclick="np()">
+                <span>new</span>
+                <span class="shortcut">ctrl+n</span>
+            </button>
+            <button class="header-btn" onclick="isvg()">
+                <span>import</span>
+                <span class="shortcut">ctrl+o</span>
+            </button>
+            <button class="header-btn" onclick="esvg()">
+                <span>export svg</span>
+                <span class="shortcut">ctrl+s</span>
+            </button>
+            <button class="header-btn" onclick="epng()">
+                <span>export png</span>
+                <span class="shortcut">ctrl+e</span>
+            </button>
+            <div id="help-btn" onclick="th()" title="help">?</div>
+        </div>
+    </div>
+
+    <div id="left-panel">
+        <div class="panel-section">
+            <div class="section-title">tools</div>
+            <div class="tools-grid">
+                <div class="tool-btn active" data-tool="select">
+                    <div class="tool-icon">⌖</div>
+                    <div class="tool-name">select</div>
+                    <div class="tool-key">v</div>
+                </div>
+                <div class="tool-btn" data-tool="rect">
+                    <div class="tool-icon">▭</div>
+                    <div class="tool-name">rectangle</div>
+                    <div class="tool-key">r</div>
+                </div>
+                <div class="tool-btn" data-tool="circle">
+                    <div class="tool-icon">○</div>
+                    <div class="tool-name">circle</div>
+                    <div class="tool-key">c</div>
+                </div>
+                <div class="tool-btn" data-tool="ellipse">
+                    <div class="tool-icon">⬭</div>
+                    <div class="tool-name">ellipse</div>
+                    <div class="tool-key">e</div>
+                </div>
+                <div class="tool-btn" data-tool="line">
+                    <div class="tool-icon">╱</div>
+                    <div class="tool-name">line</div>
+                    <div class="tool-key">l</div>
+                </div>
+                <div class="tool-btn" data-tool="polygon">
+                    <div class="tool-icon">⬡</div>
+                    <div class="tool-name">polygon</div>
+                    <div class="tool-key">p</div>
+                </div>
+                <div class="tool-btn" data-tool="path">
+                    <div class="tool-icon">⌢</div>
+                    <div class="tool-name">path</div>
+                    <div class="tool-key">n</div>
+                </div>
+                <div class="tool-btn" data-tool="text">
+                    <div class="tool-icon">T</div>
+                    <div class="tool-name">text</div>
+                    <div class="tool-key">t</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">shapes library</div>
+            <div class="shapes-list">
+                <div class="shape-item" onclick="aps('star')">
+                    <svg viewBox="0 0 50 50">
+                        <polygon points="25,5 30,20 45,20 33,28 38,43 25,35 12,43 17,28 5,20 20,20" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">star</div>
+                </div>
+                <div class="shape-item" onclick="aps('heart')">
+                    <svg viewBox="0 0 50 50">
+                        <path d="M25,45 Q10,30 5,20 Q0,10 10,5 Q20,0 25,10 Q30,0 40,5 Q50,10 45,20 Q40,30 25,45 Z" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">heart</div>
+                </div>
+                <div class="shape-item" onclick="aps('triangle')">
+                    <svg viewBox="0 0 50 50">
+                        <polygon points="25,5 45,45 5,45" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">triangle</div>
+                </div>
+                <div class="shape-item" onclick="aps('hexagon')">
+                    <svg viewBox="0 0 50 50">
+                        <polygon points="25,5 45,15 45,35 25,45 5,35 5,15" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">hexagon</div>
+                </div>
+                <div class="shape-item" onclick="aps('arrow-right')">
+                    <svg viewBox="0 0 50 50">
+                        <polygon points="5,20 35,20 35,10 50,25 35,40 35,30 5,30" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">arrow</div>
+                </div>
+                <div class="shape-item" onclick="aps('home')">
+                    <svg viewBox="0 0 50 50">
+                        <path d="M25,5 L45,20 L40,20 L40,45 L30,45 L30,30 L20,30 L20,45 L10,45 L10,20 L5,20 Z" fill="#ff0000"/>
+                    </svg>
+                    <div class="shape-name">home</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-section">
+            <div class="section-title">quick actions</div>
+            <div class="quick-actions">
+                <button class="btn" onclick="ud()">↶ undo</button>
+                <button class="btn" onclick="rd()">↷ redo</button>
+                <button class="btn" onclick="ds()">⧉ duplicate</button>
+                <button class="btn" onclick="del()">✕ delete</button>
+                <button class="btn" onclick="bf()">↑ front</button>
+                <button class="btn" onclick="sb()">↓ back</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="workspace">
+        <div id="canvas-wrapper">
+            <svg id="svg-canvas" width="500" height="500" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#330000" stroke-width="0.5" opacity="0.3"/>
+                    </pattern>
+                </defs>
+                <rect id="grid-bg" width="100%" height="100%" fill="url(#grid)" style="display:block"/>
+            </svg>
+        </div>
+        <div id="zoom-controls">
+            <button class="zoom-btn" onclick="zo()" title="zoom out (-)">−</button>
+            <span id="zoom-level">100%</span>
+            <button class="zoom-btn" onclick="zi()" title="zoom in (+)">+</button>
+            <button class="zoom-btn" onclick="rz()" title="reset zoom (0)">⟲</button>
+        </div>
+    </div>
+
+    <div id="properties">
+        <div class="prop-section">
+            <div class="prop-title">import svg</div>
+            <div class="import-area" onclick="$('file-input').click()">
+                <div class="import-text">📁 click or drag svg file here</div>
+            </div>
+            <input type="file" id="file-input" accept=".svg" onchange="hfs(event)">
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">fill color</div>
+            <input type="color" id="fill-color" value="#ff0000">
+            <div class="color-preset">
+                <div class="preset-color" style="background: #ff0000" onclick="sfc('#ff0000')"></div>
+                <div class="preset-color" style="background: #990000" onclick="sfc('#990000')"></div>
+                <div class="preset-color" style="background: #660000" onclick="sfc('#660000')"></div>
+                <div class="preset-color" style="background: #330000" onclick="sfc('#330000')"></div>
+                <div class="preset-color" style="background: #000000" onclick="sfc('#000000')"></div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="no-fill">
+                <label for="no-fill">no fill</label>
+            </div>
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">stroke</div>
+            <div class="prop-group">
+                <div class="prop-label">stroke color</div>
+                <input type="color" id="stroke-color" value="#660000">
+            </div>
+            <div class="prop-group">
+                <div class="prop-label">stroke width</div>
+                <div class="value-display">
+                    <input type="range" id="stroke-width" min="0" max="20" value="2" step="0.5">
+                    <input type="number" id="stroke-width-num" min="0" max="20" value="2" step="0.5">
+                </div>
+            </div>
+            <div class="prop-group">
+                <div class="prop-label">stroke style</div>
+                <select id="stroke-style">
+                    <option value="">solid</option>
+                    <option value="5,5">dashed</option>
+                    <option value="2,2">dotted</option>
+                    <option value="10,5,2,5">dash dot</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">opacity</div>
+            <div class="value-display">
+                <input type="range" id="opacity" min="0" max="1" step="0.01" value="1">
+                <input type="number" id="opacity-num" min="0" max="1" step="0.01" value="1">
+            </div>
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">transform</div>
+            <div class="prop-group">
+                <div class="prop-label">rotation</div>
+                <div class="value-display">
+                    <input type="range" id="rotation" min="0" max="360" value="0">
+                    <input type="number" id="rotation-num" min="0" max="360" value="0">
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="fh()">↔ flip h</button>
+                <button class="btn" onclick="fv()">↕ flip v</button>
+            </div>
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">layers</div>
+            <div id="layers"></div>
+        </div>
+
+        <div class="prop-section">
+            <div class="prop-title">canvas</div>
+            <div class="prop-group">
+                <div class="prop-label">width</div>
+                <input type="number" id="canvas-width" value="500" min="100" max="2000">
+            </div>
+            <div class="prop-group">
+                <div class="prop-label">height</div>
+                <input type="number" id="canvas-height" value="500" min="100" max="2000">
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="ucs()">apply size</button>
+                <button class="btn" onclick="tg()">toggle grid</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="code-panel">
+        <div id="code-header">
+            <div id="code-title">svg code</div>
+            <button class="btn" onclick="csc()" style="width: auto;">copy code (ctrl+shift+c)</button>
+        </div>
+        <textarea id="svg-code" readonly></textarea>
+    </div>
+</div>
+
+<div id="notification-container"></div>
+
+<div id="help-overlay" onclick="th()"></div>
+<div id="help-panel">
+    <div class="help-header">
+        <div class="help-title">keyboard shortcuts</div>
+        <button class="close-help" onclick="th()">✕</button>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">tools</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">select tool</div>
+                <div class="shortcut-keys"><span class="key">v</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">rectangle tool</div>
+                <div class="shortcut-keys"><span class="key">r</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">circle tool</div>
+                <div class="shortcut-keys"><span class="key">c</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">ellipse tool</div>
+                <div class="shortcut-keys"><span class="key">e</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">line tool</div>
+                <div class="shortcut-keys"><span class="key">l</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">polygon tool</div>
+                <div class="shortcut-keys"><span class="key">p</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">path tool</div>
+                <div class="shortcut-keys"><span class="key">n</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">text tool</div>
+                <div class="shortcut-keys"><span class="key">t</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">file operations</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">new project</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">n</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">import svg</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">o</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">export svg</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">s</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">export png</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">e</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">editing</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">undo</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">z</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">redo</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">y</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">copy</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">c</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">paste</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">v</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">duplicate</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">d</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">delete</div>
+                <div class="shortcut-keys"><span class="key">del</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">select all</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">a</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">view</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">zoom in</div>
+                <div class="shortcut-keys"><span class="key">+</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">zoom out</div>
+                <div class="shortcut-keys"><span class="key">-</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">reset zoom</div>
+                <div class="shortcut-keys"><span class="key">0</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">toggle grid</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">g</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">layers</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">bring to front</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">]</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">send to back</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">[</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-section">
+        <div class="help-section-title">other</div>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <div class="shortcut-desc">copy svg code</div>
+                <div class="shortcut-keys"><span class="key">ctrl</span> + <span class="key">shift</span> + <span class="key">c</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">help panel</div>
+                <div class="shortcut-keys"><span class="key">f1</span></div>
+            </div>
+            <div class="shortcut-item">
+                <div class="shortcut-desc">escape selection</div>
+                <div class="shortcut-keys"><span class="key">esc</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),$$=s=>document.querySelector(s),$$$=s=>document.querySelectorAll(s),cen=(t,a)=>document.createElementNS(t,a),cel=t=>document.createElement(t);let ct='select',id=false,sx=0,sy=0,cur=null,se=null,els=[],h=[],hs=-1,pp=[],zl=1,de=null,ox=0,oy=0,cb=null;const svg=$('svg-canvas'),fc=$('fill-color'),sc=$('stroke-color'),sw=$('stroke-width'),swn=$('stroke-width-num'),op=$('opacity'),opn=$('opacity-num'),rt=$('rotation'),rtn=$('rotation-num'),svc=$('svg-code'),lc=$('layers'),ia=$$('.import-area'),nc=$('notification-container');$$$('.tool-btn[data-tool]').forEach(b=>b.addEventListener('click',function(){$$('.tool-btn.active').classList.remove('active');this.classList.add('active');ct=this.dataset.tool;pp=[]}));const si=(r,n)=>{const rg=$(r),nm=$(n);rg.addEventListener('input',()=>{nm.value=rg.value;se&&use()});nm.addEventListener('input',()=>{rg.value=nm.value;se&&use()})};si('stroke-width','stroke-width-num');si('opacity','opacity-num');si('rotation','rotation-num');fc.addEventListener('input',()=>{se&&(se.setAttribute('fill',fc.value),uc())});sc.addEventListener('input',()=>{se&&(se.setAttribute('stroke',sc.value),uc())});$('no-fill').addEventListener('change',e=>{se&&(se.setAttribute('fill',e.target.checked?'none':fc.value),uc())});$('stroke-style').addEventListener('change',e=>{se&&(e.target.value?se.setAttribute('stroke-dasharray',e.target.value):se.removeAttribute('stroke-dasharray'),uc())});const use=()=>{if(!se)return;const bb=se.getBBox(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=rt.value;let tf='';r!=0&&(tf=`rotate(${r} ${cx} ${cy})`);se.setAttribute('transform',tf);se.setAttribute('stroke-width',sw.value);se.setAttribute('opacity',op.value);uc()};svg.addEventListener('mousedown',e=>{if(ct==='select'&&e.target!==svg&&e.target.id!=='grid-bg'){sel(e.target);const bb=e.target.getBBox();ox=e.clientX-svg.getBoundingClientRect().left-bb.x;oy=e.clientY-svg.getBoundingClientRect().top-bb.y;de=e.target;return}if(e.target===svg||e.target.id==='grid-bg'){const rc=svg.getBoundingClientRect();sx=(e.clientX-rc.left)/zl;sy=(e.clientY-rc.top)/zl;id=true;if(ct==='rect'){cur=cen('http://www.w3.org/2000/svg','rect');cur.setAttribute('x',sx);cur.setAttribute('y',sy);cur.setAttribute('width',0);cur.setAttribute('height',0);cur.setAttribute('fill',fc.value);cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else if(ct==='circle'){cur=cen('http://www.w3.org/2000/svg','circle');cur.setAttribute('cx',sx);cur.setAttribute('cy',sy);cur.setAttribute('r',0);cur.setAttribute('fill',fc.value);cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else if(ct==='ellipse'){cur=cen('http://www.w3.org/2000/svg','ellipse');cur.setAttribute('cx',sx);cur.setAttribute('cy',sy);cur.setAttribute('rx',0);cur.setAttribute('ry',0);cur.setAttribute('fill',fc.value);cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else if(ct==='line'){cur=cen('http://www.w3.org/2000/svg','line');cur.setAttribute('x1',sx);cur.setAttribute('y1',sy);cur.setAttribute('x2',sx);cur.setAttribute('y2',sy);cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else if(ct==='polygon'){pp.push(`${sx},${sy}`);if(!cur){cur=cen('http://www.w3.org/2000/svg','polygon');cur.setAttribute('points',pp.join(' '));cur.setAttribute('fill',fc.value);cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else{cur.setAttribute('points',pp.join(' '))}}else if(ct==='path'){if(!cur){cur=cen('http://www.w3.org/2000/svg','path');cur.setAttribute('d',`M ${sx} ${sy}`);cur.setAttribute('fill','none');cur.setAttribute('stroke',sc.value);cur.setAttribute('stroke-width',sw.value);svg.appendChild(cur)}else{const d=cur.getAttribute('d');cur.setAttribute('d',`${d} L ${sx} ${sy}`)}}else if(ct==='text'){const tx=prompt('enter text');if(tx){cur=cen('http://www.w3.org/2000/svg','text');cur.setAttribute('x',sx);cur.setAttribute('y',sy);cur.setAttribute('fill',fc.value);cur.setAttribute('font-size','20');cur.setAttribute('font-family','monospace');cur.textContent=tx;svg.appendChild(cur);els.push(cur);ul();sh()}id=false}}});svg.addEventListener('mousemove',e=>{const rc=svg.getBoundingClientRect(),cx=(e.clientX-rc.left)/zl,cy=(e.clientY-rc.top)/zl;if(de&&ct==='select'){const nx=cx-ox,ny=cy-oy;if(de.tagName==='rect'){de.setAttribute('x',nx);de.setAttribute('y',ny)}else if(de.tagName==='circle'||de.tagName==='ellipse'){de.setAttribute('cx',nx+de.getBBox().width/2);de.setAttribute('cy',ny+de.getBBox().height/2)}else if(de.tagName==='text'){de.setAttribute('x',nx);de.setAttribute('y',ny)}uc();return}if(!id||!cur)return;if(ct==='rect'){const w=Math.abs(cx-sx),ht=Math.abs(cy-sy),x=Math.min(sx,cx),y=Math.min(sy,cy);cur.setAttribute('x',x);cur.setAttribute('y',y);cur.setAttribute('width',w);cur.setAttribute('height',ht)}else if(ct==='circle'){const r=Math.sqrt(Math.pow(cx-sx,2)+Math.pow(cy-sy,2));cur.setAttribute('r',r)}else if(ct==='ellipse'){const rx=Math.abs(cx-sx),ry=Math.abs(cy-sy);cur.setAttribute('rx',rx);cur.setAttribute('ry',ry)}else if(ct==='line'){cur.setAttribute('x2',cx);cur.setAttribute('y2',cy)}uc()});svg.addEventListener('mouseup',()=>{de&&(sh(),de=null);id&&cur&&ct!=='polygon'&&ct!=='path'&&(els.push(cur),ul(),sh(),cur=null);id=false;uc()});svg.addEventListener('dblclick',()=>{(ct==='polygon'||ct==='path')&&cur&&(els.push(cur),ul(),sh(),cur=null,pp=[])});const sel=el=>{if(el===svg||el.id==='grid-bg')return;se&&(se.style.outline='none');se=el;se.style.outline='2px dashed #ff6666';fc.value=el.getAttribute('fill')&&el.getAttribute('fill')!=='none'?el.getAttribute('fill'):'#ff0000';sc.value=el.getAttribute('stroke')||'#660000';sw.value=el.getAttribute('stroke-width')||2;swn.value=el.getAttribute('stroke-width')||2;op.value=el.getAttribute('opacity')||1;opn.value=el.getAttribute('opacity')||1;$('no-fill').checked=el.getAttribute('fill')==='none';uls()},ul=()=>{lc.innerHTML='';if(els.length===0){lc.innerHTML='<div style="color: #ff6666; text-align: center; padding: 20px; font-size: 11px;">no layers yet</div>';return}els.forEach((el,i)=>{const li=cel('div');li.className='layer-item';li.innerHTML=`<span>${el.tagName} ${i+1}</span><span style="font-size: 9px; color: #ff8888;">layer</span>`;li.onclick=()=>sel(el);lc.appendChild(li)})},uls=()=>{$$$('.layer-item').forEach((it,i)=>{it.classList.toggle('selected',els[i]===se)})},np=()=>{els.length>0&&!confirm('start new project? current work will be lost')||cc()},cc=()=>{const gb=$('grid-bg'),df=$$('defs');svg.innerHTML='';df&&svg.appendChild(df);gb&&svg.appendChild(gb);els=[];se=null;ul();uc();sh()},esvg=()=>{const ts=svg.cloneNode(true),gb=ts.querySelector('#grid-bg');gb&&gb.remove();Array.from(ts.querySelectorAll('*')).forEach(el=>el.style.outline='');const sd=ts.outerHTML,bl=new Blob([sd],{type:'image/svg+xml'}),ur=URL.createObjectURL(bl),a=cel('a');a.href=ur;a.download='icon.svg';a.click();sn('svg exported successfully')},epng=()=>{const cv=cel('canvas'),ctx=cv.getContext('2d'),ts=svg.cloneNode(true),gb=ts.querySelector('#grid-bg');gb&&gb.remove();Array.from(ts.querySelectorAll('*')).forEach(el=>el.style.outline='');const sd=new XMLSerializer().serializeToString(ts),img=new Image();cv.width=svg.getAttribute('width');cv.height=svg.getAttribute('height');img.onload=function(){ctx.drawImage(img,0,0);cv.toBlob(function(bl){const ur=URL.createObjectURL(bl),a=cel('a');a.href=ur;a.download='icon.png';a.click();sn('png exported successfully')})};img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(sd)))},del=()=>{se&&(svg.removeChild(se),els=els.filter(e=>e!==se),se=null,ul(),uc(),sh(),sn('element deleted'))},ds=()=>{if(se){const cl=se.cloneNode(true),bb=se.getBBox();if(cl.tagName==='rect'){cl.setAttribute('x',bb.x+20);cl.setAttribute('y',bb.y+20)}else if(cl.tagName==='circle'||cl.tagName==='ellipse'){cl.setAttribute('cx',parseFloat(cl.getAttribute('cx'))+20);cl.setAttribute('cy',parseFloat(cl.getAttribute('cy'))+20)}else if(cl.tagName==='text'){cl.setAttribute('x',parseFloat(cl.getAttribute('x'))+20);cl.setAttribute('y',parseFloat(cl.getAttribute('y'))+20)}cl.style.outline='none';svg.appendChild(cl);els.push(cl);ul();uc();sh();sn('element duplicated')}},bf=()=>{se&&(svg.appendChild(se),els=els.filter(e=>e!==se),els.push(se),ul(),uc(),sn('brought to front'))},sb=()=>{if(se){const gb=$('grid-bg');gb&&gb.nextSibling&&svg.insertBefore(se,gb.nextSibling);els=els.filter(e=>e!==se);els.unshift(se);ul();uc();sn('sent to back')}},tg=()=>{const gb=$('grid-bg');gb.style.display=gb.style.display==='none'?'block':'none';sn('grid toggled')},ucs=()=>{const w=$('canvas-width').value,ht=$('canvas-height').value;svg.setAttribute('width',w);svg.setAttribute('height',ht);uc();sn('canvas size updated')},zi=()=>{zl=Math.min(zl+0.1,3);uz()},zo=()=>{zl=Math.max(zl-0.1,0.1);uz()},rz=()=>{zl=1;uz()},uz=()=>{const wr=$('canvas-wrapper');wr.style.transform=`scale(${zl})`;$('zoom-level').textContent=Math.round(zl*100)+'%'},sh=()=>{hs++;h=h.slice(0,hs);h.push(svg.innerHTML)},ud=()=>{if(hs>0){hs--;svg.innerHTML=h[hs];re();ul();uc();sn('undo')}},rd=()=>{if(hs<h.length-1){hs++;svg.innerHTML=h[hs];re();ul();uc();sn('redo')}},re=()=>{els=[];for(let ch of svg.children)ch.id!=='grid-bg'&&ch.tagName!=='defs'&&els.push(ch)},uc=()=>{const ts=svg.cloneNode(true),gb=ts.querySelector('#grid-bg');gb&&gb.remove();Array.from(ts.querySelectorAll('*')).forEach(el=>el.style.outline='');svc.value=ts.outerHTML},csc=()=>{svc.select();document.execCommand('copy');sn('code copied to clipboard')},sn=m=>{const nt=cel('div');nt.className='notification';nt.textContent=m;nc.appendChild(nt);setTimeout(()=>{nc.contains(nt)&&nc.removeChild(nt)},3000)},aps=st=>{const shps={'star':'<polygon points="250,50 295,185 440,185 325,270 370,405 250,320 130,405 175,270 60,185 205,185" fill="#ff0000"/>','heart':'<path d="M250,450 Q100,300 50,200 Q0,100 100,50 Q200,0 250,100 Q300,0 400,50 Q500,100 450,200 Q400,300 250,450 Z" fill="#ff0000"/>','triangle':'<polygon points="250,50 450,450 50,450" fill="#ff0000"/>','hexagon':'<polygon points="250,50 450,150 450,350 250,450 50,350 50,150" fill="#ff0000"/>','arrow-right':'<polygon points="50,200 350,200 350,100 500,250 350,400 350,300 50,300" fill="#ff0000"/>','home':'<path d="M250,50 L450,200 L400,200 L400,450 L300,450 L300,300 L200,300 L200,450 L100,450 L100,200 L50,200 Z" fill="#ff0000"/>'},td=cel('div');td.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg">${shps[st]}</svg>`;const ns=td.querySelector('svg').firstChild.cloneNode(true);svg.appendChild(ns);els.push(ns);ul();uc();sh();sn('shape added')};ia.addEventListener('dragover',e=>{e.preventDefault();ia.classList.add('dragover')});ia.addEventListener('dragleave',()=>ia.classList.remove('dragover'));ia.addEventListener('drop',e=>{e.preventDefault();ia.classList.remove('dragover');const fl=e.dataTransfer.files[0];fl&&fl.type==='image/svg+xml'&&hf(fl)});const hfs=ev=>{const fl=ev.target.files[0];fl&&hf(fl)},hf=fl=>{const rdr=new FileReader();rdr.onload=function(e){const prs=new DOMParser(),svd=prs.parseFromString(e.target.result,'image/svg+xml'),isvg=svd.documentElement;Array.from(isvg.children).forEach(ch=>{if(ch.tagName!=='defs'){const imp=ch.cloneNode(true);svg.appendChild(imp);els.push(imp)}});ul();uc();sh();sn('svg imported successfully')};rdr.readAsText(fl)},isvg=()=>$('file-input').click(),fh=()=>{if(se){const bb=se.getBBox(),cx=bb.x+bb.width/2,ctf=se.getAttribute('transform')||'';se.setAttribute('transform',`${ctf} scale(-1, 1) translate(${-2*cx}, 0)`);uc();sh();sn('flipped horizontally')}},fv=()=>{if(se){const bb=se.getBBox(),cy=bb.y+bb.height/2,ctf=se.getAttribute('transform')||'';se.setAttribute('transform',`${ctf} scale(1, -1) translate(0, ${-2*cy})`);uc();sh();sn('flipped vertically')}},sfc=cl=>{fc.value=cl;se&&(se.setAttribute('fill',cl),uc())},th=()=>{const pnl=$('help-panel'),ovr=$('help-overlay');pnl.classList.toggle('active');ovr.classList.toggle('active')};document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey){if(e.key==='z')e.preventDefault(),ud();else if(e.key==='y')e.preventDefault(),rd();else if(e.key==='c'&&e.shiftKey)e.preventDefault(),csc();else if(e.key==='c'&&se)e.preventDefault(),cb=se.cloneNode(true),sn('copied');else if(e.key==='v'&&cb){e.preventDefault();const cl=cb.cloneNode(true);cl.style.outline='none';svg.appendChild(cl);els.push(cl);ul();uc();sh();sn('pasted')}else if(e.key==='s')e.preventDefault(),esvg();else if(e.key==='e')e.preventDefault(),epng();else if(e.key==='n')e.preventDefault(),np();else if(e.key==='o')e.preventDefault(),isvg();else if(e.key==='d')e.preventDefault(),ds();else if(e.key==='a')e.preventDefault(),sn('select all not implemented yet');else if(e.key==='g')e.preventDefault(),tg();else if(e.key===']')e.preventDefault(),bf();else if(e.key==='[')e.preventDefault(),sb()}e.key==='Delete'&&se&&del();e.key==='Escape'&&se&&(se.style.outline='none',se=null,uls());e.key==='F1'&&(e.preventDefault(),th());(e.key==='+'||e.key==='=')&&(e.preventDefault(),zi());(e.key==='-'||e.key==='_')&&(e.preventDefault(),zo());e.key==='0'&&(e.preventDefault(),rz());const tks={'v':'select','r':'rect','c':'circle','e':'ellipse','l':'line','p':'polygon','n':'path','t':'text'};tks[e.key]&&!e.ctrlKey&&!e.metaKey&&($$(`[data-tool="${tks[e.key]}"]`).click())});sh();uc();ul();sn('welcome to svg studio');
+</script>
+
+</body>
+</html>
